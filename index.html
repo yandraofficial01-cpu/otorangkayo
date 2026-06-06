@@ -33,7 +33,7 @@
     header {
       text-align: center; padding: 30px 15px 50px; color: white; position: relative; overflow: hidden;
       background: linear-gradient(180deg, #0f172acc 0%, #1e293bcc 100%),
-                  url('https://i.imgur.com/bN7pc3q.jpeg') center/cover no-repeat;
+                  url('https://i.imgur.com/TvgRhko.jpeg') center/cover no-repeat;
     }
     header::before {content:''; position:absolute; top:0; left:-50%; width:200%; height:100%; background:radial-gradient(circle at 50% 0%, #38bdf820 0%, transparent 60%); animation:float 8s ease-in-out infinite;}
     @keyframes float {0%,100%{transform:translateY(0);} 50%{transform:translateY(-20px);}}
@@ -168,8 +168,7 @@
      .wa-float-text span {display:none;}
     }
   </style>
-</head>
-<body>
+</head><body>
   <header>
     <a href="https://oto-padang.vercel.app" class="back-induk">← OTO PADANG</a>
     <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
@@ -190,7 +189,7 @@
       <h1>OTO RANG KAYO</h1>
       <p class="subtitle">Spesialis mobil bekas berkualitas di Padang. Harga jujur, kondisi apa adanya, siap pakai.</p>
     </div>
-  </header>  <main class="container">
+  </header> <main class="container">
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="Cari: Avanza, Pajero, Matic, 2020..." onkeyup="filterMobil()">
       <span class="search-icon">🔍</span>
@@ -219,7 +218,7 @@
     <span class="zoom-close" onclick="closeZoom()">&times;</span>
     <img class="zoom-content" id="zoomImg" src="">
     <div class="zoom-info">Pinch untuk zoom • Tap & drag untuk geser</div>
-  </div>  <script>
+  </div> <script>
 const CONFIG = {
   NAMA_SHOWROOM: 'Oto Rang Kayo',
   NO_WA_SHOWROOM: '628979879518',
@@ -260,7 +259,6 @@ function setWaFloat(){
   const text = `Halo ${CONFIG.NAMA_SHOWROOM}, mau tanya stok mobil dong`
   waBtn.href = `https://wa.me/${CONFIG.NO_WA_SHOWROOM}?text=${encodeURIComponent(text)}`
 
-  // TRACK KLIK WA FLOAT - UDAH DITAMBAH sumber_web
   waBtn.addEventListener('click', function() {
     gtag('event', 'klik_wa', {
       'mobil': 'WA Float Button',
@@ -299,30 +297,31 @@ async function loadMobil(){
       return obj
     })
 
+    // FILTER UTAMA: CUMA MOBIL YANG slug_showroom = 'oto-rang-kayo' DAN status_anak = 'READY'
     allMobil = cleanData
- .filter(m => {
+     .filter(m => {
         const slugBenar = safeString(m.slug_showroom).toLowerCase() === SLUG_SHOWROOM_INI.toLowerCase();
         const statusBenar = isReady(m.status_anak);
         return slugBenar && statusBenar;
       })
- .slice(0, 40)
+     .slice(0, 40)
 
     renderMobil(allMobil)
   } catch(err) {
     console.error(err)
-    document.getElementById('daftar-mobil').innerHTML = `<div class="card"><p style="padding:20px;">⚠️ Gagal load data.<br>1. Cek Sheet udah "File → Share → Publish to web"<br>2. Cek kolom D slug_showroom = ${SLUG_SHOWROOM_INI}<br>3. Cek kolom Z status_anak = READY</p></div>`
+    document.getElementById('daftar-mobil').innerHTML = `<div class="card"><p style="padding:20px;">⚠️ Gagal load data.<br>1. Cek Sheet udah "File → Share → Publish to web"<br>2. Cek kolom slug_showroom = ${SLUG_SHOWROOM_INI}<br>3. Cek kolom status_anak = READY</p></div>`
   }
 }
 
 function renderMobil(dataMobil){
   const container = document.getElementById('daftar-mobil')
   if(dataMobil.length === 0){
-    container.innerHTML = `<div class="no-result">Belum ada mobil READY untuk showroom ini.<br>Cek kolom D = ${SLUG_SHOWROOM_INI} dan kolom Z = READY di Sheet.</div>`
+    container.innerHTML = `<div class="no-result">Belum ada mobil READY untuk Oto Rang Kayo.<br>Cek kolom slug_showroom = ${SLUG_SHOWROOM_INI} dan kolom status_anak = READY di Sheet.</div>`
     return
   }
   container.innerHTML = dataMobil.map((mobil, i) => {
     const fotos = [mobil.foto_1, mobil.foto_2, mobil.foto_3, mobil.foto_4, mobil.foto_5, mobil.foto_6]
- .filter(f => safeString(f)!== '' &&!f.includes('GANTI_LINK'))
+     .filter(f => safeString(f)!== '' &&!f.includes('GANTI_LINK'))
     const merk = mobil.merk || ''
     const tipe = mobil.tipe || ''
     const tahun = mobil.tahun || ''
