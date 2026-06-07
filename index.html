@@ -218,7 +218,7 @@
     <span class="zoom-close" onclick="closeZoom()">&times;</span>
     <img class="zoom-content" id="zoomImg" src="">
     <div class="zoom-info">Pinch untuk zoom • Tap & drag untuk geser</div>
-  </div> <script>
+  </div><script>
 const CONFIG = {
   NAMA_SHOWROOM: 'Oto Rang Kayo',
   NO_WA_SHOWROOM: '628979879518',
@@ -252,7 +252,8 @@ document.documentElement.setAttribute('data-theme', savedTheme)
 document.querySelector('.theme-toggle').textContent = savedTheme === 'dark'? '☀️' : '🌙'
 
 const safeString = val => String(val || '').trim().replace(/[\r\n]/g,'')
-const isReady = status => safeString(status).toLowerCase() === 'ready'
+// UDAH FIX: READY → AKTIF
+const isAktif = status => safeString(status).toLowerCase() === 'aktif'
 
 function setWaFloat(){
   const waBtn = document.getElementById('waFloat')
@@ -297,11 +298,11 @@ async function loadMobil(){
       return obj
     })
 
-    // FILTER UTAMA: CUMA MOBIL YANG slug_showroom = 'oto-rang-kayo' DAN status_anak = 'READY'
+    // UDAH FIX: FILTER PAKE AKTIF + CEK STATUS_INDUK
     allMobil = cleanData
      .filter(m => {
         const slugBenar = safeString(m.slug_showroom).toLowerCase() === SLUG_SHOWROOM_INI.toLowerCase();
-        const statusBenar = isReady(m.status_anak);
+        const statusBenar = isAktif(m.status_anak) && isAktif(m.status_induk);
         return slugBenar && statusBenar;
       })
      .slice(0, 40)
@@ -309,14 +310,16 @@ async function loadMobil(){
     renderMobil(allMobil)
   } catch(err) {
     console.error(err)
-    document.getElementById('daftar-mobil').innerHTML = `<div class="card"><p style="padding:20px;">⚠️ Gagal load data.<br>1. Cek Sheet udah "File → Share → Publish to web"<br>2. Cek kolom slug_showroom = ${SLUG_SHOWROOM_INI}<br>3. Cek kolom status_anak = READY</p></div>`
+    // UDAH FIX: PESAN ERROR GANTI AKTIF
+    document.getElementById('daftar-mobil').innerHTML = `<div class="card"><p style="padding:20px;">⚠️ Gagal load data.<br>1. Cek Sheet udah "File → Share → Publish to web"<br>2. Cek kolom D slug_showroom = ${SLUG_SHOWROOM_INI}<br>3. Cek kolom Z status_anak = AKTIF & kolom AA status_induk = AKTIF</p></div>`
   }
 }
 
 function renderMobil(dataMobil){
   const container = document.getElementById('daftar-mobil')
   if(dataMobil.length === 0){
-    container.innerHTML = `<div class="no-result">Belum ada mobil READY untuk Oto Rang Kayo.<br>Cek kolom slug_showroom = ${SLUG_SHOWROOM_INI} dan kolom status_anak = READY di Sheet.</div>`
+    // UDAH FIX: PESAN KOSONG GANTI AKTIF
+    container.innerHTML = `<div class="no-result">Belum ada mobil AKTIF untuk Oto Rang Kayo.<br>Cek kolom D = ${SLUG_SHOWROOM_INI}, kolom Z = AKTIF, dan kolom AA = AKTIF di Sheet.</div>`
     return
   }
   container.innerHTML = dataMobil.map((mobil, i) => {
@@ -369,7 +372,7 @@ function renderMobil(dataMobil){
         <p class="merk">${namaMobil}</p>
         <p class="harga">Rp ${Number(harga).toLocaleString('id-ID')}</p>
         <div class="spec-grid">
-          <div class="spec"><span>Kilometer</span><b>${km}rb KM</b></div>
+          <div class="spec"><span>Kilometer</span><b>${km} KM</b></div>
           <div class="spec"><span>Nopol</span><b>${nopol}</b></div>
           <div class="spec"><span>Transmisi</span><b>${transmisi}</b></div>
           <div class="spec"><span>Warna</span><b>${warna}</b></div>
@@ -394,9 +397,7 @@ function renderMobil(dataMobil){
     </div>`
   }).join('')
   setTimeout(initSwipe, 100)
-}
-
-function gantiFoto(galeri, arah){
+}function gantiFoto(galeri, arah){
   const inner = galeri.querySelector('.galeri-inner')
   const dots = galeri.querySelectorAll('.dot')
   let current = parseInt(galeri.dataset.current)
